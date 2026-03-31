@@ -1,0 +1,78 @@
+DOCUMENTO DE REQUERIMIENTOS: BACKEND LARAVEL
+
+SEGURIDAD
+Sistema de Autenticación: Laravel Sanctum.
+Roles de Usuario: 'cliente' y 'admin'.
+Token de Acceso: El frontend envía el token en cada petición (Bearer Token).
+CORS: Permitir conexión desde http://localhost:5173.
+TABLAS DE DATOS
+TABLA USUARIOS (Users)
+
+id: Autoincremental
+name: Texto (Nombre del usuario)
+email: Texto único (Correo electrónico)
+password: Texto (Contraseña encriptada)
+role: Texto ('cliente' o 'admin')
+timestamps: Fecha creación y edición
+TABLA PRODUCTOS (Products)
+
+id: Autoincremental
+nombre: Texto (Ej: Teclado Mecánico RGB)
+descripcion: Texto largo (Características del producto)
+precio: Decimal 10,2 (Ej: 45.50)
+stock: Entero (Ej: 100)
+imagen_url: Texto (Link a la imagen)
+categoria_id: Entero (Relación con la tabla Categorías)
+TABLA CATEGORÍAS (Categories)
+
+id: Autoincremental
+nombre: Texto único (Ej: Periféricos)
+TABLA ÓRDENES (Orders)
+
+id: Autoincremental
+user_id: Entero (ID del usuario que compra)
+total: Decimal 10,2 (Suma total de la venta)
+estado: Texto (Ej: 'completado')
+direccion_envio: Texto largo (Donde se entrega)
+timestamps: Fecha de la compra
+RUTAS PARA EL CLIENTE
+LOGIN (POST /api/auth/login)
+Qué enviar: { "email": "
+usuario@correo.com
+", "password": "123" }
+Qué devuelve: Token de acceso, nombre, email y rol del usuario.
+REGISTRO (POST /api/auth/register)
+Qué enviar: { "name": "Nombre", "email": "
+correo@info.com
+", "password": "123" }
+Nota: Solo crea usuarios con el rol 'cliente'.
+MI PERFIL (PUT /api/profile/update)
+Función: Cambiar nombre o correo.
+Qué enviar: { "name": "Nuevo Nombre", "email": "
+nuevo@correo.com
+" }
+MI CONTRASEÑA (PUT /api/profile/change-password)
+Qué enviar: { "current_password": "vieja", "new_password": "nueva" }
+MIS COMPRAS (GET /api/orders)
+Función: Devuelve la lista de compras del usuario que tiene la sesión abierta.
+RUTAS PARA EL ADMIN (CRUD)
+LISTAR PRODUCTOS (GET /api/products)
+Función: Ver todos los productos registrados.
+AGREGAR PRODUCTO (POST /api/products)
+Qué enviar: { "nombre": "Camiseta", "descripcion": "Talla M", "precio": 20, "stock": 50, "imagen_url": "url", "categoria_id": 1 }
+Requisito: Solo permitido para usuarios con rol 'admin'.
+BORRAR PRODUCTO (DELETE /api/products/{id})
+Función: Eliminar un producto del sistema por su número de ID.
+LISTAR CATEGORÍAS (GET /api/categories)
+Función: Ver todas las categorías existentes.
+AGREGAR CATEGORÍA (POST /api/categories)
+Qué enviar: { "nombre": "Ropa" }
+BORRAR CATEGORÍA (DELETE /api/categories/{id})
+Función: Eliminar una categoría por su ID.
+REGLAS DE VALIDACIÓN
+Campos Obligatorios: Nombre, email, password, precio y stock no pueden ir vacíos.
+Formatos: El email debe ser válido, el precio debe ser un número positivo y el stock un entero.
+Seguridad: Si alguien que no es admin intenta agregar o borrar un producto, el sistema debe dar un error (Código 403).
+RESPUESTAS DEL SISTEMA (JSON)
+Éxito: { "status": "success", "message": "OK", "data": { ... } }
+Error: { "status": "error", "message": "Descripción del fallo", "errors": { ... } }
